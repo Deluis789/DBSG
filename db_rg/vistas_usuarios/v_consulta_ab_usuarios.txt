@@ -1,0 +1,18 @@
+CREATE 
+    ALGORITHM = UNDEFINED 
+    DEFINER = `SYS_GHUAMPU`@`%` 
+    SQL SECURITY DEFINER
+VIEW `v_consulta_ab_usuarios` AS
+    SELECT 
+        `FSU`.`SEC_PERSONA` AS `SEC_PERSONA`,
+        `PER`.`T_DESCRIPCION` AS `entidad`,
+        `FSU`.`NOMBRE` AS `NOMBRE`,
+        `FSU`.`D_COD_ESTADO` AS `D_COD_ESTADO`,
+        `FSU`.`FEC_CREACION` AS `FEC_CREACION`,
+        `FSU`.`FEC_BAJA` AS `FEC_BAJA`
+    FROM
+        (`F_SEG_USUARIOS` `FSU`
+        JOIN `P_ENTIDADES_REG` `PER`)
+    WHERE
+        (`PER`.`SEC_ENTIDAD` = `FSU`.`SEC_ENTIDAD`)
+    ORDER BY `FSU`.`FEC_CREACION` DESC

@@ -1,0 +1,25 @@
+CREATE 
+    ALGORITHM = UNDEFINED 
+    DEFINER = `BDP_GARANTIA`@`%` 
+    SQL SECURITY DEFINER
+VIEW `v_consulta_altas_usuarios` AS
+    (SELECT 
+        `FSU`.`SEC_USUARIO` AS `SEC_USUARIO`,
+        `PER`.`T_DESCRIPCION` AS `entidad`,
+        `FSU`.`NOMBRE` AS `nombre`,
+        `FSU`.`EMAIL` AS `email`,
+        `FSR`.`NOMBRE` AS `rol`,
+        `FSU`.`LOGIN` AS `login`,
+        `FSU`.`D_COD_ESTADO` AS `estado`,
+        `FSU`.`FEC_CREACION` AS `fechaCreacion`
+    FROM
+        (((`F_SEG_USUARIOS` `FSU`
+        JOIN `P_ENTIDADES_REG` `PER`)
+        JOIN `F_SEG_ROLES` `FSR`)
+        JOIN `F_SEG_R_USUARIOS_ROLES` `FSRUR`)
+    WHERE
+        ((`FSU`.`FEC_CREACION` IS NOT NULL)
+            AND (`PER`.`SEC_ENTIDAD` = `FSU`.`SEC_ENTIDAD`)
+            AND (`FSRUR`.`SEC_USUARIO` = `FSU`.`SEC_USUARIO`)
+            AND (`FSR`.`SEC_ROL` = `FSRUR`.`SEC_ROL`))
+    ORDER BY `FSU`.`FEC_CREACION` DESC)

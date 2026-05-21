@@ -1,0 +1,16 @@
+CREATE DEFINER=`BDP_GARANTIA`@`localhost` PROCEDURE `SEG_UTL_liberar_usuario`(  
+		IN e_usuario VARCHAR(16),
+        INOUT es_bandera  integer(10)
+		)
+BEGIN
+  
+  SET es_bandera = -1 ;
+  
+  SET @_sql = CONCAT_WS('\'','UPDATE F_SEG_USUARIOS SET D_COD_ESTADO=''ACT'', PASSWORD=0 where D_COD_ESTADO=''BLO'' AND LOGIN=',e_usuario,';');
+
+  PREPARE stmt FROM @_sql;
+  EXECUTE stmt;
+  DEALLOCATE PREPARE stmt;
+  SET @_sql = NULL;
+  SET es_bandera = 0;
+END

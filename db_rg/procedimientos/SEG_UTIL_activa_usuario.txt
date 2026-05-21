@@ -1,0 +1,14 @@
+CREATE DEFINER=`BDP_GARANTIA`@`%` PROCEDURE `SEG_UTL_activa_usuario`(IN e_sec_usuario numeric(10,0), IN e_login varchar(30))
+BEGIN
+	DECLARE usuario varchar(30);
+    
+    SET usuario := CONCAT('\'', REPLACE(TRIM(e_login), CHAR(39), CONCAT(CHAR(92), CHAR(39))), '\'');
+
+    SET @`sql` := CONCAT('GRANT SELECT,DELETE,EXECUTE,INSERT,SHOW VIEW, UPDATE ON GARANTIAS.* TO ', usuario, '@"%"');
+    PREPARE `stmt` FROM @`sql`;
+    EXECUTE `stmt`;
+    DEALLOCATE PREPARE `stmt`;
+    FLUSH PRIVILEGES;
+    
+    UPDATE GARANTIAS.F_SEG_USUARIOS SET PASSWORD = -1, D_COD_ESTADO ='ACT', FEC_CREACION=NOW(), SEC_USUARIO_ALT=e_sec_usuario WHERE LOGIN = e_login;
+END

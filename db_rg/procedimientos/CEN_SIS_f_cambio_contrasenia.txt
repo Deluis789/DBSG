@@ -1,0 +1,24 @@
+CREATE DEFINER=`BDP_GARANTIA`@`%` PROCEDURE `CEN_SIS_f_cambio_contrasenia`(  
+		e_usuario VARCHAR(16)      ,
+		e_servidor VARCHAR(100)    ,
+		e_contrasenia VARCHAR(100) ,
+        es_bandera  integer(10)
+		)
+BEGIN
+  DECLARE l_usuario varchar(30);
+  SET l_usuario = CONCAT(''', REPLACE(TRIM(e_usuario), CHAR(39), CONCAT(CHAR(92), CHAR(39))), ''');
+  SET es_bandera = -1 ;
+
+  SET @`sql` = CONCAT('ALTER USER ',l_usuario, '@%', ' IDENTIFIED WITH mysql_native_password BY ','',e_contrasenia,'');
+  PREPARE `stmt` FROM @`sql`;
+  EXECUTE `stmt`;
+  
+  DEALLOCATE PREPARE `stmt`;
+  FLUSH PRIVILEGES;
+  
+  UPDATE F_SEG_USUARIOS
+  SET PASSWORD = '0', PASSWORD_DEFECTO=''
+  WHERE LOGIN = e_usuario;
+
+  SET es_bandera = 0;
+END
